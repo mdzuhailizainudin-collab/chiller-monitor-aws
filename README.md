@@ -1,5 +1,7 @@
 # Chiller Monitor
 
+![CI](https://github.com/mdzuhailizainudin-collab/chiller-monitor-aws/actions/workflows/ci.yml/badge.svg)
+
 A small cloud project: a web dashboard showing **simulated** chiller data (supply/return temperature, pressure, vibration, status). All data is made up. The point is the cloud setup, built with Infrastructure as Code on AWS.
 
 Demo video: [docs/dashboard.mov](docs/dashboard.mov)
@@ -31,6 +33,7 @@ flowchart LR
 - Runs on **ECS Fargate** (no servers to manage) in a public subnet.
 - Container logs go to **CloudWatch Logs**.
 - A **metric filter** counts `CHILLER_FAULT` log lines. A **CloudWatch alarm** watches the count and emails me through **SNS**.
+- **GitHub Actions CI** builds the Docker image, smoke-tests `/health`, and runs `terraform fmt` and `terraform validate` on every push.
 
 ## Infrastructure (Terraform)
 
@@ -82,7 +85,7 @@ terraform destroy   # clean up when done
 
 - **Private subnets and a load balancer.** The app sits in private subnets. Only an Application Load Balancer is public, with HTTPS.
 - **Multi-AZ.** Run in at least two availability zones so one failure doesn't take it down.
-- **CI/CD with GitHub Actions.** Build, push and deploy automatically on every commit.
+- **Continuous deployment.** CI already builds the image and validates the Terraform on every push. Next step: push to ECR and deploy to ECS automatically.
 - **Remote Terraform state** (S3 with locking) instead of a local state file.
 - **Predictive maintenance.** Replace simulated data with real sensor data and train a model to flag a fault before it happens.
 - **Tighter security.** Restrict inbound traffic, use least-privilege IAM, and manage secrets properly.
